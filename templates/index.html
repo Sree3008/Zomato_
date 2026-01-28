@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zomato-like App</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding-bottom: 80px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+
+        header {
+            background-color: #249E94; 
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 30px;
+        }
+
+        .dish-list {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .dish-item {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            padding: 15px;
+            width: 220px;
+            text-align: center;
+            margin: 10px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .dish-item h3 {
+            margin-bottom: 10px;
+        }
+
+        .dish-item button {
+            background-color: #249E94; 
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .dish-item button:hover {
+            background-color: #1f867c;
+        }
+
+        .cart {
+            width: 100%;
+            max-width: 500px;
+            margin-top: 20px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .cart-item {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .order-btn {
+            margin-top: 15px;
+            width: 100%;
+            background-color: #249E94;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .order-btn:hover {
+            background-color: #1f867c; 
+        }
+
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 12px;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Welcome to the Zomato-like App</h1>
+</header>
+
+<div class="container">
+    <h2>Order Your Favorite Dishes</h2>
+
+    <!-- DISH LIST -->
+    <div class="dish-list">
+        <div class="dish-item">
+            <h3>Biriyani</h3>
+            <button onclick="addToCart('Biriyani')">Add to Cart</button>
+        </div>
+
+        <div class="dish-item">
+            <h3>Paneer</h3>
+            <button onclick="addToCart('Paneer')">Add to Cart</button>
+        </div>
+
+        <div class="dish-item">
+            <h3>Butter Chicken</h3>
+            <button onclick="addToCart('Butter Chicken')">Add to Cart</button>
+        </div>
+    </div>
+
+    <!-- CART -->
+    <div class="cart">
+        <h3>Your Cart</h3>
+        <ul id="cart-list"></ul>
+
+        <label>Delivery Address</label>
+        <input type="text" id="address" placeholder="Enter your address">
+
+        <button class="order-btn" onclick="placeOrder()">Place Order</button>
+    </div>
+</div>
+
+<footer>
+    © 2026 Zomato-like App
+</footer>
+
+<script>
+    let cart = [];
+
+    function addToCart(itemName) {
+        const existing = cart.find(item => item.name === itemName);
+
+        if (existing) {
+            existing.quantity += 1;
+        } else {
+            cart.push({ name: itemName, quantity: 1 });
+        }
+
+        updateCart();
+    }
+
+    function updateCart() {
+        const cartList = document.getElementById("cart-list");
+        cartList.innerHTML = "";
+
+        cart.forEach(item => {
+            const li = document.createElement("li");
+            li.className = "cart-item";
+            li.textContent = `${item.name} × ${item.quantity}`;
+            cartList.appendChild(li);
+        });
+    }
+
+    function placeOrder() {
+        const address = document.getElementById("address").value;
+
+        if (cart.length === 0) {
+            alert("Cart is empty");
+            return;
+        }
+
+        if (!address) {
+            alert("Please enter delivery address");
+            return;
+        }
+
+        fetch("/place_order", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                cart: cart,
+                address: address
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.message) {
+                alert("Order placed successfully!");
+                cart = [];
+                updateCart();
+                document.getElementById("address").value = "";
+            } else {
+                alert(data.error);
+            }
+        })
+        .catch(() => alert("Server error"));
+    }
+</script>
+
+</body>
+</html>
